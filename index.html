@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PRODUCE 36：惡魔剪輯與操盤手</title>
+  <!-- Google Analytics 4 (GA4) 追蹤碼：請將 G-請換成你的ID 替換為你的實際評估 ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-請換成你的ID"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-請換成你的ID');
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warroom: {
+              bg: '#060913',
+              panel: '#0f1629',
+              card: '#161f38',
+              pink: '#ff2e93',
+              blue: '#00d4ff',
+              gold: '#fbbf24'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background: radial-gradient(circle at top right, #1b1335 0%, #090d1a 55%, #060913 100%);
+      color: #e2e8f0;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .glow-pink { box-shadow: 0 0 18px rgba(255, 46, 147, 0.35); }
+    .glow-blue { box-shadow: 0 0 18px rgba(0, 212, 255, 0.28); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .flag-svg { display: inline-block; width: 15px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-left: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 手機版觸控熱區優化 */
+    @media (max-width: 768px) {
+      #btn-start-new, #btn-continue, #btn-landing-help,
+      #btn-air-episode, [data-visit], [data-buyinfo], [data-emode], [data-pr],
+      #btn-blind-info, #btn-bribe, #btn-adjust-low, #btn-adjust-high,
+      #act-bribe-yes, #act-adj-go, #btn-next-ep, #btn-force-air {
+        min-height: 44px;
+      }
+      #btn-close-modal, #btn-close-drawer {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 開場首頁 -->
+  <div id="landing-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+    <div class="max-w-xl w-full bg-warroom-panel/95 border border-slate-700/80 rounded-3xl p-6 sm:p-10 text-center space-y-6 glow-pink">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warroom-pink/15 border border-warroom-pink/40 text-warroom-pink text-xs font-bold tracking-widest">
+        MNET-STYLE SURVIVAL PD SIMULATOR
+      </div>
+      <div class="space-y-2">
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">PRODUCE 36</h1>
+        <p class="text-lg sm:text-xl font-bold text-warroom-blue">惡魔剪輯與操盤手</p>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-2">
+          36 位練習生、8 集高壓生存戰。在電視台 KPI、金主死命令、媒體爆雷與做票證據之間，親手打造你的 7 人出道團。
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <button type="button" id="btn-start-new" class="px-6 py-3 rounded-2xl bg-warroom-pink hover:bg-pink-500 text-white font-black text-sm transition glow-pink">
+          🎬 開始新遊戲
+        </button>
+        <button type="button" id="btn-continue" class="hidden px-6 py-3 rounded-2xl bg-warroom-blue hover:bg-cyan-400 text-slate-950 font-black text-sm transition glow-blue">
+          ↻ 繼續上次進度
+        </button>
+        <button type="button" id="btn-landing-help" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600 transition">
+          ？ 玩法說明
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲主畫面 -->
+  <div id="game-shell" class="hidden flex-1 flex flex-col">
+    <!-- 頂部 HUD 導覽列 -->
+    <header class="sticky top-0 z-30 bg-warroom-bg/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-warroom-pink/20 border border-warroom-pink/60 flex items-center justify-center font-black text-warroom-pink text-xs shrink-0">P36</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">PRODUCE 36：惡魔剪輯與操盤手</div>
+            <div id="hud-progress" class="text-[11px] font-bold text-warroom-blue truncate">第 1 集 / 共 8 集 ｜ 第 1 輪：初舞台</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full py-0.5">
+          <div class="shrink-0 px-2.5 py-1 rounded-xl bg-warroom-panel border border-slate-700 text-[11px]">
+            <span class="text-slate-400">收視</span>
+            <span id="hud-rating" class="font-black text-warroom-gold ml-1">2.8%</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 rounded-xl bg-warroom-panel border border-slate-700 text-[11px]">
+            <span class="text-slate-400">預算</span>
+            <span id="hud-budget" class="font-black text-emerald-400 ml-1">₩7.00億</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 rounded-xl bg-warroom-panel border border-slate-700 text-[11px]">
+            <span class="text-slate-400">AP</span>
+            <span id="hud-ap" class="font-black text-warroom-blue ml-1">5/5</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 rounded-xl bg-warroom-panel border border-slate-700 text-[11px]">
+            <span class="text-slate-400">贊助</span>
+            <span id="hud-sponsor" class="font-black text-pink-400 ml-1">75</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 rounded-xl bg-warroom-panel border border-slate-700 text-[11px]">
+            <span class="text-slate-400">風險</span>
+            <span id="hud-risk" class="font-black text-rose-400 ml-1">0%</span>
+          </div>
+          <button type="button" id="btn-open-drawer" class="shrink-0 px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">
+            📁 檔案室 (<span id="hud-alive">36</span>)
+          </button>
+          <button type="button" id="btn-top-help" class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold">？說明</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 危險預警紅燈橫幅 -->
+    <div id="danger-banner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2">
+      <div id="danger-banner-inner" class="rounded-2xl border border-rose-500/80 bg-rose-950/70 px-3.5 py-2 text-xs font-bold text-rose-200 animate-pulse flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <!-- KPI 進度條與成團藍圖 -->
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2.5">
+      <div id="kpi-strip" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- 主導覽頁籤 -->
+    <nav class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-3">
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <button type="button" data-nav="meeting" class="nav-tab shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition bg-warroom-pink text-white">
+          PHASE 1｜製作會議
+        </button>
+        <button type="button" data-nav="editing" class="nav-tab shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition bg-slate-800 text-slate-300 hover:text-white">
+          PHASE 2｜剪輯室
+        </button>
+        <button type="button" data-nav="opinions" class="nav-tab shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition bg-slate-800 text-slate-300 hover:text-white">
+          輿論監控
+        </button>
+        <button type="button" data-nav="records" class="nav-tab shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition bg-slate-800 text-slate-300 hover:text-white">
+          節目紀錄
+        </button>
+        <div class="ml-auto shrink-0 flex items-center gap-2 pl-2">
+          <button type="button" id="btn-air-episode" class="px-4 py-2 sm:py-1.5 rounded-xl bg-warroom-gold hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+            📺 正式播出本集
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 主工作區 -->
+    <main id="workspace" class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4 flex-1"></main>
+  </div>
+
+  <!-- 側邊／覆蓋 PD 檔案室抽屜 -->
+  <div id="archive-drawer" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-4xl bg-warroom-panel border-l border-slate-700 h-full flex flex-col">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="font-black text-sm text-white">📁 PD 檔案室（存活 <span id="archive-alive-count">36</span> / 36 人）</div>
+        <button type="button" id="btn-close-drawer" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ 關閉</button>
+      </div>
+      <div class="p-3 border-b border-slate-800 flex flex-wrap gap-2 items-center">
+        <input id="archive-search" type="text" placeholder="搜尋姓名、公司、定位、國籍或標籤…" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-warroom-blue" />
+        <select id="archive-sort" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+          <option value="rank">依即時排名</option>
+          <option value="votes">依票數</option>
+          <option value="vocal">依歌唱實力</option>
+          <option value="dance">依舞蹈實力</option>
+          <option value="rap">依 Rap 實力</option>
+          <option value="visual">依外貌</option>
+          <option value="charm">依魅力</option>
+          <option value="appeal">依觀眾緣</option>
+          <option value="buzz">依話題/綜藝感</option>
+          <option value="stamina">依體力</option>
+          <option value="trust">依 PD 信賴度</option>
+        </select>
+        <button type="button" id="archive-dir" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">↓ 高→低</button>
+      </div>
+      <div class="flex-1 overflow-auto custom-scroll p-3">
+        <div id="archive-list-body" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 置中通用 Modal -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-[95vw] sm:max-w-xl max-h-[85vh] sm:max-h-[88vh] overflow-y-auto custom-scroll bg-warroom-panel border border-slate-700 rounded-3xl p-4 sm:p-5 space-y-4 glow-blue">
+      <div class="sticky top-0 z-10 -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 pt-4 pb-2 bg-warroom-panel/95 backdrop-blur flex items-center justify-between gap-2 border-b border-slate-800">
+        <h3 id="modal-title" class="text-base font-black text-white truncate">通知</h3>
+        <button type="button" id="btn-close-modal" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="text-xs text-slate-200 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 全螢幕每集播出戰報 / 決賽成績單 -->
+  <div id="report-overlay" class="hidden fixed inset-0 z-50 bg-warroom-bg/98 overflow-y-auto custom-scroll p-2 sm:p-8 flex items-start justify-center">
+    <div id="report-content" class="w-[95vw] sm:max-w-4xl bg-warroom-panel border border-slate-700 rounded-3xl p-4 sm:p-6 space-y-5 glow-pink my-auto"></div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'produce36_v3_save';
+    const FIXED_COST_PER_EP = 145000000; // ₩1.45億
+    const QUICK_TAGS = ['主捧對象','保送名單','金主指定','重點觀察','適合惡剪','待製造衝突','情緒風險','黑料未爆','黑名單','淘汰候補','黑馬潛力','可配合劇本'];
+    const KPI_TARGETS = {
+      2: { rating: 5.2, budget: 400000000, sponsor: 55 },
+      4: { rating: 7.8, budget: 250000000, sponsor: 58 },
+      6: { rating: 10.2, budget: 150000000, sponsor: 60 },
+      8: { rating: 12.5, budget: 1, sponsor: 60 }
+    };
+    const EP_THEMES = {
+      2: { title: '突擊直拍戰', desc: '本集獲得天使/高光剪輯者，投票動員率額外提升。' },
+      3: { title: '經紀公司聯合視察日', desc: '本集若使用惡魔剪輯或爆出爭議，贊助商懲罰加倍。' },
+      4: { title: '直播加票夜', desc: '本集第 3 名以下的中後段選手享有額外加票。' },
+      5: { title: '突發換位任務', desc: '考驗抗壓與適應力，低體力者更容易失誤。' },
+      6: { title: '惡意剪輯風暴週', desc: '全網情緒激動，話題與負評反應放大 1.5 倍。' },
+      7: { title: '最後一支個人直拍', desc: '高光剪輯將成為決賽前最大拉票武器。' }
+    };
+    const CUSTOM_T20 = [
+      { id:'T01', name:'姜書赫', nat:'KR', age:20, comp:'KM Ent.', size:'大公司', pos:'主唱', sub:'領舞', stats:{visual:82,charm:78,dance:76,vocal:90,rap:45,appeal:76}, hid:{stress:72,ambition:68,potential:75}, tags:['皇族預備','主唱擔當'], bomb:'被爆出道前曾在論壇嗆前輩唱功', trig:'RANK_28', quote:'我不想只當公司的看板，我要用實力贏。' },
+      { id:'T02', name:'尹度賢', nat:'KR', age:19, comp:'ONIX', size:'中型', pos:'主舞', sub:'副唱', stats:{visual:79,charm:84,dance:92,vocal:66,rap:60,appeal:80}, hid:{stress:64,ambition:85,potential:80}, tags:['野心王','舞台匠人'], bomb:'練習室搶 C 位影片外流', trig:'RANDOM', quote:'鏡頭在哪裡，我的視線就在哪裡。' },
+      { id:'T03', name:'朴在夏', nat:'KR', age:22, comp:'RAMA', size:'中型', pos:'主Rap', sub:'領舞', stats:{visual:74,charm:82,dance:75,vocal:52,rap:91,appeal:72}, hid:{stress:58,ambition:74,potential:68}, tags:['毒舌Rapper','反差萌'], bomb:'過去曾有失言爭議貼文被挖出', trig:'RANK_20', quote:'實力不夠的人，請自己站到後面。' },
+      { id:'T04', name:'韓志律', nat:'KR', age:18, comp:'Starlight', size:'小公司', pos:'副唱', sub:'門面', stats:{visual:92,charm:80,dance:58,vocal:64,rap:38,appeal:85}, hid:{stress:44,ambition:55,potential:86}, tags:['臉蛋天才','成長型'], bomb:'初舞台被質疑對嘴假唱', trig:'RANDOM', quote:'我知道大家只看我的臉，但我真的有在練。' },
+      { id:'T05', name:'車承佑', nat:'KR', age:21, comp:'KM Ent.', size:'大公司', pos:'領舞', sub:'副Rap', stats:{visual:84,charm:79,dance:85,vocal:68,rap:70,appeal:74}, hid:{stress:68,ambition:78,potential:72}, tags:['冷面貴公子','大公司'], bomb:'傳出與節目組 PD 私下吃飯疑雲', trig:'RANK_12', quote:'我只需要把該跳的舞跳好，其他無所謂。' },
+      { id:'T06', name:'徐宇賢', nat:'KR', age:17, comp:'個人練習生', size:'無', pos:'副唱', sub:'副舞', stats:{visual:76,charm:86,dance:62,vocal:74,rap:42,appeal:88}, hid:{stress:60,ambition:62,potential:92}, tags:['國民弟弟','小太陽'], bomb:'因壓力過大在後台情緒失控', trig:'RANDOM', quote:'不管排第幾名，能站在這裡就很開心了！' },
+      { id:'T07', name:'林序言', nat:'TW', age:20, comp:'Apex TW', size:'小公司', pos:'主唱', sub:'副舞', stats:{visual:80,charm:83,dance:70,vocal:88,rap:48,appeal:82}, hid:{stress:70,ambition:66,potential:80}, tags:['溫柔暖男','台灣代表'], bomb:'韓文發音遭韓網惡意嘲諷', trig:'RANK_28', quote:'我想讓台灣的大家也看到我在這裡發光。' },
+      { id:'T08', name:'張柏霖', nat:'TW', age:19, comp:'ONIX', size:'中型', pos:'領舞', sub:'副Rap', stats:{visual:83,charm:79,dance:86,vocal:64,rap:68,appeal:78}, hid:{stress:66,ambition:72,potential:76}, tags:['綜藝擔當','開朗'], bomb:'誤觸品牌抵制爭議引海外炎上', trig:'RANDOM', quote:'只要笑得出來，難關就過得去啦！' },
+      { id:'T09', name:'周衍澤', nat:'CN', age:21, comp:'華星娛樂', size:'大公司', pos:'主舞', sub:'C位候補', stats:{visual:88,charm:86,dance:89,vocal:70,rap:66,appeal:68}, hid:{stress:74,ambition:92,potential:82}, tags:['高野心','狼性'], bomb:'堅持不讓出主舞 Part 爆發口角', trig:'RANK_20', quote:'這個 C 位，除了我沒有第二個人能坐。' },
+      { id:'T10', name:'沈賀', nat:'CN', age:20, comp:'個人練習生', size:'無', pos:'主Rap', sub:'副唱', stats:{visual:79,charm:81,dance:74,vocal:62,rap:86,appeal:70}, hid:{stress:56,ambition:88,potential:78}, tags:['課金王者','強勢'], bomb:'粉絲集資應援疑似違規遭檢舉', trig:'RANDOM', quote:'既然決定來比賽，我就不會空手回去。' },
+      { id:'T11', name:'葉星辭', nat:'CN', age:18, comp:'RAMA', size:'中型', pos:'門面', sub:'副唱', stats:{visual:91,charm:85,dance:68,vocal:71,rap:44,appeal:75}, hid:{stress:48,ambition:70,potential:84}, tags:['清冷美人','反轉魅力'], bomb:'被拍到對工作人員擺臭臉', trig:'RANK_28', quote:'我只是不擅長表達，不是討厭這裡。' },
+      { id:'T12', name:'佐藤晴翔', nat:'JP', age:19, comp:'JP Bloom', size:'中型', pos:'主唱', sub:'領舞', stats:{visual:81,charm:80,dance:77,vocal:85,rap:46,appeal:81}, hid:{stress:76,ambition:64,potential:79}, tags:['努力型','禮貌'], bomb:'高燒帶病上台失誤破音', trig:'RANDOM', quote:'哪怕每天只進步 1%，我也要追上大家。' },
+      { id:'T13', name:'中村凜太', nat:'JP', age:20, comp:'KM Ent.', size:'大公司', pos:'領舞', sub:'副唱', stats:{visual:85,charm:78,dance:84,vocal:69,rap:55,appeal:76}, hid:{stress:62,ambition:60,potential:74}, tags:['貴氣少爺','完美主義'], bomb:'家境太好反被日網酸距離感重', trig:'RANK_20', quote:'我想證明沒有家庭光環我也能出道。' },
+      { id:'T14', name:'渡邊蓮司', nat:'JP', age:22, comp:'個人練習生', size:'無', pos:'主Rap', sub:'副舞', stats:{visual:76,charm:84,dance:79,vocal:58,rap:85,appeal:79}, hid:{stress:78,ambition:76,potential:70}, tags:['最後機會','哥哥力'], bomb:'透露若這輪淘汰就永遠退出演藝圈', trig:'RANK_12', quote:'這是我最後一次穿上練習生號碼牌。' },
+      { id:'T15', name:'小林朝陽', nat:'JP', age:17, comp:'Starlight', size:'小公司', pos:'副唱', sub:'綜藝', stats:{visual:78,charm:89,dance:66,vocal:70,rap:40,appeal:86}, hid:{stress:52,ambition:58,potential:88}, tags:['元氣忙內','成長曲線'], bomb:'記錯歌詞在鏡頭前落淚', trig:'RANDOM', quote:'對不起拖累了隊友…下次我一定會做好！' },
+      { id:'T16', name:'Mint', nat:'TH', age:19, comp:'BKK Beat', size:'小公司', pos:'主舞', sub:'副Rap', stats:{visual:82,charm:87,dance:90,vocal:65,rap:72,appeal:83}, hid:{stress:70,ambition:75,potential:81}, tags:['舞蹈機器','國際范'], bomb:'與隊友溝通不良產生誤會', trig:'RANDOM', quote:'音樂響起的時候，語言從來不是問題。' },
+      { id:'T17', name:'Beam', nat:'TH', age:20, comp:'ONIX', size:'中型', pos:'領唱', sub:'門面', stats:{visual:86,charm:82,dance:74,vocal:78,rap:50,appeal:80}, hid:{stress:64,ambition:68,potential:76}, tags:['泰式甜心','鏡頭捕手'], bomb:'深夜偷跑出宿舍被拍到', trig:'RANK_28', quote:'我想讓大家記住我的笑容。' },
+      { id:'T18', name:'Title', nat:'TH', age:21, comp:'BKK Beat', size:'小公司', pos:'副Rap', sub:'領舞', stats:{visual:77,charm:79,dance:82,vocal:60,rap:76,appeal:74}, hid:{stress:58,ambition:72,potential:72}, tags:['冷靜派','黑馬'], bomb:'吐槽賽制對小公司不公平被剪出', trig:'RANDOM', quote:'沒有資源沒關係，舞台會替我說話。' },
+      { id:'T19', name:'Noah', nat:'CA', age:20, comp:'KM Ent.', size:'大公司', pos:'主唱', sub:'門面', stats:{visual:87,charm:84,dance:76,vocal:84,rap:58,appeal:82}, hid:{stress:72,ambition:74,potential:78}, tags:['溫哥華暖男','雙語'], bomb:'過往英文 Podcast 失言被翻出', trig:'RANK_20', quote:'I just want to sing something real.' },
+      { id:'T20', name:'Marcus', nat:'US', age:21, comp:'RAMA', size:'中型', pos:'主Rap', sub:'領舞', stats:{visual:80,charm:88,dance:83,vocal:64,rap:89,appeal:79}, hid:{stress:75,ambition:82,potential:76}, tags:['美式自信','炸場'], bomb:'與評審理念不合在後台回嘴', trig:'RANK_12', quote:'Turn the mic up, I came to win.' }
+    ];
+
+    const NAME_POOLS = {
+      KR: [['金','李','朴','崔','鄭','姜','趙','尹'], ['敏俊','承浩','志勳','道允','時宇','泰熙','在珉','祐榮','俊赫','恩宇']],
+      TW: [['陳','林','張','黃','王','吳'], ['宥廷','柏翰','子軒','品睿','宇晨','冠廷','語安','承恩']],
+      CN: [['周','沈','葉','蘇','陸','顧'], ['景行','予安','南洲','嘉樹','清晏','時序','鶴年','景澄']],
+      JP: [['佐藤','高橋','田中','渡邊','山本','中村'], ['陽向','蓮','蒼空','悠斗','律','大和','湊','海斗']],
+      TH: ['Peat','Tee','New','Ohm','Bank','Pond','Earth','Mix','Perth','Nanon'],
+      US: ['Ethan','Lucas','Ryan','Jayden','Dylan','Mason','Caleb','Liam'],
+      CA: ['Noah','Owen','Logan','Leo','Tyler','Aiden']
+    };
+    const FLAG_SVG = {
+      KR: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#cd2e3a"/><path d="M12 8a4 4 0 0 1-4 4 4 4 0 0 0 8-4z" fill="#0047a0"/></svg>`,
+      TW: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fe0000"/><rect width="12" height="8" fill="#000095"/><circle cx="6" cy="4" r="2.2" fill="#fff"/></svg>`,
+      CN: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#de2910"/><circle cx="5" cy="4.5" r="2" fill="#ffde00"/></svg>`,
+      JP: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.2" fill="#bc002d"/></svg>`,
+      TH: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#a51931"/><rect y="3" width="24" height="10" fill="#f4f5f8"/><rect y="5.5" width="24" height="5" fill="#2d2a4a"/></svg>`,
+      US: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><rect y="2" width="24" height="2" fill="#fff"/><rect y="6" width="24" height="2" fill="#fff"/><rect y="10" width="24" height="2" fill="#fff"/><rect width="10" height="8" fill="#3c3b6e"/></svg>`,
+      CA: `<svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#ff0000"/><rect x="6" width="12" height="16" fill="#fff"/><circle cx="12" cy="8" r="2.8" fill="#ff0000"/></svg>`
+    };
+    const BG_PAIRS = [['#1e3a8a','#7c3aed'],['#be185d','#1e293b'],['#0f766e','#1d4ed8'],['#b45309','#7f1d1d'],['#4338ca','#0891b2']];
+    const HAIR_COLS = ['#111827','#3f2a1d','#9ca3af','#ca8a04','#7f1d1d','#1e3a5f'];
+    const SKIN_COLS = ['#fde6d2','#f6d5b8','#e8be9e','#d8a47f'];
+
+    let state = null;
+    let editPlan = {}; // id -> 'angel' | 'evil' | 'hide'
+    let archiveDir = -1;
+    let lastScrollMap = {};
+
+    const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const formatBudget = n => {
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      if (abs >= 100000000) return `${sign}₩${(abs / 100000000).toFixed(2)}億`;
+      return `${sign}₩${Math.round(abs / 10000)}萬`;
+    };
+
+    // GA4 自訂事件防呆追蹤
+    function trackEvent(eventName, params = {}) {
+      if (typeof gtag === 'function') {
+        try { gtag('event', eventName, params); } catch (e) {}
+      }
+    }
+
+    const fmtName = t => `${t.fav ? '<span class="text-warroom-gold">⭐</span>' : ''}<span class="font-bold text-white">${t.name}</span>${FLAG_SVG[t.nat] || ''}`;
+    function fmtNoteBadge(t) {
+      const notes = state?.notes?.[t.id];
+      if (!notes) return '';
+      const tags = (notes.tags || []).slice(0, 2).map(tg => `<span class="px-1.5 py-0.5 rounded bg-indigo-900/80 border border-indigo-500/50 text-indigo-200 text-[9px] font-bold">[${tg}]</span>`).join(' ');
+      const memo = notes.text ? `<span title="${notes.text.replace(/"/g,'&quot;')}" class="text-[10px] cursor-help">📝</span>` : '';
+      return `${tags} ${memo}`;
+    }
+
+    function makeAvatarSpec(id) {
+      const h = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+      return {
+        bg: BG_PAIRS[h % BG_PAIRS.length],
+        hair: HAIR_COLS[(h * 3) % HAIR_COLS.length],
+        skin: SKIN_COLS[(h * 5) % SKIN_COLS.length],
+        hairStyle: h % 4,
+        acc: h % 5
+      };
+    }
+
+    function renderAvatarSvg(t, size = 48) {
+      const a = t.avatar;
+      const cid = `av-${t.id}-${size}`;
+      const hairPath = a.hairStyle === 0
+        ? `<path d="M22 44 C22 18, 98 18, 98 44 L96 62 C88 38, 32 38, 24 62 Z" fill="${a.hair}"/>`
+        : a.hairStyle === 1
+        ? `<path d="M20 50 C22 14, 98 14, 100 50 L94 74 C90 42, 62 32, 60 46 C58 32, 30 42, 26 74 Z" fill="${a.hair}"/>`
+        : a.hairStyle === 2
+        ? `<path d="M24 46 C26 16, 94 16, 96 46 L94 56 C78 36, 42 36, 26 56 Z" fill="${a.hair}"/>`
+        : `<path d="M18 56 C20 12, 100 12, 102 56 L98 86 L86 80 C84 44, 36 44, 34 80 L22 86 Z" fill="${a.hair}"/>`;
+      const acc = a.acc === 0
+        ? `<g stroke="#e2e8f0" stroke-width="2.2" fill="none"><circle cx="46" cy="60" r="8"/><circle cx="74" cy="60" r="8"/><line x1="54" y1="60" x2="66" y2="60"/></g>`
+        : a.acc === 1 ? `<circle cx="41" cy="70" r="1.7" fill="#334155"/>`
+        : a.acc === 2 ? `<circle cx="28" cy="72" r="3" fill="none" stroke="#fbbf24" stroke-width="2"/>`
+        : '';
+      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" class="rounded-2xl shrink-0 bg-slate-900">
+        <defs>
+          <linearGradient id="${cid}-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a.bg[0]}"/><stop offset="100%" stop-color="${a.bg[1]}"/></linearGradient>
+          <clipPath id="${cid}-clip"><rect width="120" height="120" rx="22"/></clipPath>
+        </defs>
+        <g clip-path="url(#${cid}-clip)">
+          <rect width="120" height="120" fill="url(#${cid}-bg)"/>
+          <path d="M22 122 C24 92, 96 92, 98 122 Z" fill="#1e293b"/>
+          <path d="M50 94 L60 112 L70 94 Z" fill="#f8fafc"/>
+          <path d="M57 98 L60 118 L63 98 Z" fill="#ff2e93"/>
+          <rect x="52" y="80" width="16" height="18" rx="6" fill="${a.skin}"/>
+          <ellipse cx="60" cy="60" rx="28" ry="30" fill="${a.skin}"/>
+          <circle cx="41" cy="68" r="5" fill="#fb7185" opacity="0.28"/>
+          <circle cx="79" cy="68" r="5" fill="#fb7185" opacity="0.28"/>
+          <path d="M40 52 Q46 49 52 52" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M68 52 Q74 49 80 52" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="46" cy="60" r="3.4" fill="#0f172a"/>
+          <circle cx="74" cy="60" r="3.4" fill="#0f172a"/>
+          <path d="M53 75 Q60 80 67 75" stroke="#be123c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          ${hairPath}
+          ${acc}
+        </g>
+      </svg>`;
+    }
+
+    function renderRadarSvg(t) {
+      const s = t.stats;
+      const keys = [['外貌', s.visual], ['魅力', s.charm], ['舞蹈', s.dance], ['唱歌', s.vocal], ['Rap', s.rap], ['觀眾緣', s.appeal]];
+      const cx = 110, cy = 100, r = 68;
+      const pts = keys.map(([, v], i) => {
+        const ang = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+        const dist = (clamp(v, 0, 100) / 100) * r;
+        return `${cx + Math.cos(ang) * dist},${cy + Math.sin(ang) * dist}`;
+      }).join(' ');
+      const grid = [0.4, 0.7, 1].map(lv => {
+        const gp = keys.map((_, i) => {
+          const ang = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          return `${cx + Math.cos(ang) * r * lv},${cy + Math.sin(ang) * r * lv}`;
+        }).join(' ');
+        return `<polygon points="${gp}" fill="none" stroke="#334155" stroke-width="1"/>`;
+      }).join('');
+      const labels = keys.map(([k, v], i) => {
+        const ang = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+        const lx = cx + Math.cos(ang) * (r + 22);
+        const ly = cy + Math.sin(ang) * (r + 16);
+        return `<text x="${lx}" y="${ly}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">${k} ${v}</text>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 200" class="w-full min-h-[200px] bg-slate-900/80 rounded-2xl border border-slate-800">
+        <defs><linearGradient id="radar-${t.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2e93" stop-opacity="0.55"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0.35"/></linearGradient></defs>
+        ${grid}
+        <polygon points="${pts}" fill="url(#radar-${t.id})" stroke="#ff2e93" stroke-width="2"/>
+        ${labels}
+      </svg>`;
+    }
+
+    function renderRankTrendSvg(t) {
+      const hist = t.rankHistory || [];
+      if (!hist.length) return `<div class="min-h-[200px] flex items-center justify-center bg-slate-900/80 rounded-2xl border border-slate-800 text-xs text-slate-400">尚未開票（第 1 集播出後開始記錄）</div>`;
+      const w = 240, h = 190, pad = 28;
+      const maxR = 36;
+      const xs = i => hist.length === 1 ? w / 2 : pad + (i / (hist.length - 1)) * (w - pad * 2);
+      const ys = r => pad + ((r - 1) / (maxR - 1)) * (h - pad * 2);
+      const line = hist.map((r, i) => `${xs(i)},${ys(r)}`).join(' ');
+      const dots = hist.map((r, i) => `<circle cx="${xs(i)}" cy="${ys(r)}" r="3.5" fill="#00d4ff"/><text x="${xs(i)}" y="${ys(r) - 7}" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="700">#${r}</text>`).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full min-h-[200px] bg-slate-900/80 rounded-2xl border border-slate-800">
+        <defs><linearGradient id="trend-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#ff2e93"/></linearGradient></defs>
+        <line x1="${pad}" y1="${ys(7)}" x2="${w - pad}" y2="${ys(7)}" stroke="#fbbf24" stroke-dasharray="4 3" stroke-width="1"/>
+        <text x="${w - pad}" y="${ys(7) - 3}" text-anchor="end" fill="#fbbf24" font-size="8">出道線 #7</text>
+        <polyline points="${line}" fill="none" stroke="url(#trend-${t.id})" stroke-width="2.5"/>
+        ${dots}
+      </svg>`;
+    }
+
+    function buildTrainees36() {
+      const usedNames = new Set(CUSTOM_T20.map(t => t.name));
+      const list = CUSTOM_T20.map(c => ({
+        ...c,
+        stats: { ...c.stats },
+        hid: { ...c.hid },
+        unlocked: { stress: false, ambition: false, potential: false },
+        avatar: makeAvatarSpec(c.id),
+        alive: true, quit: false, bombed: false, bombSolved: false,
+        stamina: rand(75, 96), trust: rand(55, 78), buzz: rand(20, 48),
+        fanbase: rand(800, 1800) + c.stats.appeal * 15,
+        votes: 0, rank: null, prevRank: null, rankHistory: [],
+        editHistory: [], editCounts: { angel: 0, evil: 0, hide: 0 },
+        fav: false
+      }));
+      const nats = ['KR','KR','TW','CN','JP','TH','US','CA'];
+      for (let i = 0; i < 16; i++) {
+        const nat = nats[i % nats.length];
+        let name = '';
+        let guard = 0;
+        while (guard++ < 100) {
+          if (['KR','TW','CN','JP'].includes(nat)) {
+            name = pick(NAME_POOLS[nat][0]) + pick(NAME_POOLS[nat][1]);
+          } else {
+            name = pick(NAME_POOLS[nat]);
+          }
+          if (!usedNames.has(name)) break;
+        }
+        usedNames.add(name);
+        const tier = i % 3; // 0墊底 1黑馬 2ACE
+        const mk = (lo, hi) => rand(lo, hi);
+        const stats = tier === 0
+          ? { visual: mk(35,62), charm: mk(38,65), dance: mk(28,58), vocal: mk(26,56), rap: mk(25,54), appeal: mk(32,60) }
+          : tier === 1
+          ? { visual: mk(52,74), charm: mk(54,76), dance: mk(50,76), vocal: mk(48,75), rap: mk(45,72), appeal: mk(52,76) }
+          : { visual: mk(70,92), charm: mk(72,90), dance: mk(84,95), vocal: mk(82,94), rap: mk(35,48), appeal: mk(66,85) };
+        const id = `R${String(i + 1).padStart(2, '0')}`;
+        list.push({
+          id, name, nat, age: rand(17, 23),
+          comp: pick(['ONIX','RAMA','Starlight','個人練習生','JP Bloom','Apex']),
+          size: pick(['小公司','中型','無']),
+          pos: pick(['主唱','主舞','主Rap','副唱','領舞']),
+          sub: pick(['副唱','副舞','門面']),
+          stats, hid: { stress: rand(38, 86), ambition: rand(42, 92), potential: rand(45, 95) },
+          unlocked: { stress: false, ambition: false, potential: false },
+          avatar: makeAvatarSpec(id),
+          alive: true, quit: false, bombed: false, bombSolved: false,
+          bomb: Math.random() < 0.45 ? pick(['私下抱怨賽制截圖流出','練習室與隊友起爭執','過往言論遭網友放大']) : '',
+          trig: 'RANDOM',
+          tags: [tier === 2 ? '實力ACE' : tier === 1 ? '潛力黑馬' : '待發掘'],
+          quote: pick(['我會拼到最後一刻。','想讓所有人記住我的名字。','只要給我鏡頭，我就能發光。']),
+          stamina: rand(70, 95), trust: rand(48, 76), buzz: rand(12, 36),
+          fanbase: rand(400, 1200) + stats.appeal * 10,
+          votes: 0, rank: null, prevRank: null, rankHistory: [],
+          editHistory: [], editCounts: { angel: 0, evil: 0, hide: 0 },
+          fav: false
+        });
+      }
+      return list;
+    }
+
+    function pickSponsorTarget(trainees) {
+      const alive = trainees.filter(t => t.alive && !t.quit);
+      const byAppeal = [...alive].sort((a, b) => a.stats.appeal - b.stats.appeal).slice(0, 10);
+      const byPower = [...alive].sort((a, b) => avgStat(a) - avgStat(b)).slice(0, 10);
+      const pool = [...new Map([...byAppeal, ...byPower].map(t => [t.id, t])).values()];
+      return pick(pool)?.id || alive[0]?.id;
+    }
+
+    const avgStat = t => Math.round((t.stats.vocal + t.stats.dance + t.stats.rap + t.stats.charm + t.stats.visual + t.stats.appeal) / 6);
+
+    function newState() {
+      const trainees = buildTrainees36();
+      return {
+        version: 3,
+        week: 1,
+        rating: 2.8,
+        budget: 700000000,
+        sponsor: 75,
+        ap: 5,
+        maxAp: 5,
+        maxEdits: 5,
+        risk: 0,
+        evidence: 0,
+        yellowCards: 0,
+        activeNav: 'meeting',
+        sponsorTargetId: pickSponsorTarget(trainees),
+        trainees,
+        visitPool: [],
+        visitedIds: [],
+        pendingPR: [],
+        opinions: [],
+        records: [],
+        notes: {},
+        bonuses: { hotSearch: false, luxuryStage: false, guestStar: false },
+        firstBriefShown: false
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return obj?.trainees?.length === 36 ? obj : null;
+      } catch (e) { return null; }
+    }
+
+    function getAlive() { return state.trainees.filter(t => t.alive && !t.quit); }
+    function getRoundLabel() {
+      if (state.week <= 2) return '第 1 輪：初舞台 (1/4)';
+      if (state.week <= 4) return '第 2 輪：定位評價 (2/4)';
+      if (state.week <= 6) return '第 3 輪：概念競演 (3/4)';
+      return '第 4 輪：最終決戰 (4/4)';
+    }
+    function nextKpiWeek() {
+      return [2, 4, 6, 8].find(w => w >= state.week) || 8;
+    }
+
+    function evaluateBlueprint() {
+      const top7 = [...getAlive()].sort((a, b) => (a.rank || 99) - (b.rank || 99)).slice(0, 7);
+      const sponsorT = state.trainees.find(t => t.id === state.sponsorTargetId);
+      const items = [
+        { ok: top7.some(t => t.id === state.sponsorTargetId), text: `金主指定：${sponsorT ? sponsorT.name : '—'} 必須進前 7` },
+        { ok: top7.filter(t => t.stats.vocal >= 82).length >= 2 && top7.filter(t => t.stats.dance >= 82).length >= 2 && top7.filter(t => t.stats.rap >= 78).length >= 1, text: '高標實力：2唱≥82、2舞≥82、1Rap≥78' },
+        { ok: top7.filter(t => t.stats.visual >= 85).length >= 2 && top7.filter(t => t.nat !== 'KR').length === 2, text: '門面2位≥85 且 外籍剛好2位' },
+        { ok: !top7.some(t => t.bombed && !t.bombSolved), text: '零重大未解決爭議者' }
+      ];
+      return { items, passed: items.filter(i => i.ok).length, total: items.length };
+    }
+
+    function getDangerFlags() {
+      const kw = nextKpiWeek();
+      const target = KPI_TARGETS[kw];
+      const flags = [];
+      if (state.yellowCards === 1) flags.push('已累積 1 張黃牌（再吃 1 張即腰斬停播）');
+      if (state.budget < FIXED_COST_PER_EP) flags.push(`剩餘預算低於下集固定製作費（${formatBudget(FIXED_COST_PER_EP)}）`);
+      if (state.evidence >= 2 || state.risk >= 50) flags.push('調票證據/風險逼近危險線，決賽後恐遭查帳');
+      if (state.rating < target.rating - 1.0) flags.push(`收視率落後 EP${kw} KPI 目標（${state.rating.toFixed(1)}% / ${target.rating}%）`);
+      return flags;
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-progress').textContent = `第 ${state.week} 集 / 共 8 集 ｜ ${getRoundLabel()}`;
+      document.getElementById('hud-rating').textContent = `${state.rating.toFixed(1)}%`;
+      document.getElementById('hud-budget').textContent = formatBudget(state.budget);
+      document.getElementById('hud-ap').textContent = `${state.ap}/${state.maxAp}`;
+      document.getElementById('hud-sponsor').textContent = state.sponsor;
+      document.getElementById('hud-risk').textContent = `${state.risk}%`;
+      const aliveCount = getAlive().length;
+      document.getElementById('hud-alive').textContent = aliveCount;
+      document.getElementById('archive-alive-count').textContent = aliveCount;
+
+      const flags = getDangerFlags();
+      const banner = document.getElementById('danger-banner');
+      if (flags.length) {
+        banner.classList.remove('hidden');
+        document.getElementById('danger-banner-inner').innerHTML = `🚨 危機預警：` + flags.map(f => `<span class="px-2 py-0.5 rounded bg-rose-900/90 border border-rose-500/50">${f}</span>`).join('');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const kw = nextKpiWeek();
+      const kpi = KPI_TARGETS[kw];
+      const pct = clamp(Math.round((state.rating / kpi.rating) * 100), 0, 100);
+      const bp = evaluateBlueprint();
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-warroom-panel border border-slate-800 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-300">📺 EP${kw} 考核 KPI（黃牌 ${state.yellowCards}/2）</span>
+            <span class="font-black ${state.rating >= kpi.rating ? 'text-emerald-400' : 'text-rose-400'}">${state.rating.toFixed(1)}% / ${kpi.rating}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${state.rating >= kpi.rating ? 'bg-emerald-400' : 'bg-warroom-pink'}" style="width:${pct}%"></div></div>
+        </div>
+        <div class="bg-warroom-panel border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-slate-300">🏆 最終成團合約藍圖</span>
+          <span class="font-black text-warroom-gold">達成 ${bp.passed} / ${bp.total}</span>
+        </div>`;
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function showHelpModal() {
+      const bp = state ? evaluateBlueprint().items : [];
+      openModal('？玩法說明與評級規則', `
+        <div class="space-y-2 leading-relaxed">
+          <p><b class="text-warroom-blue">AP（行動點數）</b>：每集用來探班、買盲抽情報或處理事件的精力上限，歸零後本集無法再主動介入。</p>
+          <p><b class="text-pink-400">PD 信賴值</b>：影響練習生是否配合劇本；太低易抱怨或退賽。</p>
+          <p><b class="text-emerald-400">觀眾緣 / 話題度 / 隱藏三圍</b>：觀眾緣決定路人票與抗跌力；抗壓抗負評、野心搶 C 位、潛力決定特訓成長。</p>
+          <p><b class="text-rose-400">調票風險 vs. 證據</b>：風險達 100% 直接腰斬；證據過高即使播完 8 集也會觸發「事後查帳」。</p>
+          <p><b class="text-warroom-gold">評級標準</b>：S(≥90且藍圖全過)、A(≥78)、B(≥65)、C(≥50)、F(&lt;50或腰斬)。</p>
+          ${bp.length ? `<div class="pt-2 border-t border-slate-700"><div class="font-bold text-white mb-1">本季成團目標：</div>${bp.map(i => `<div>${i.ok ? '✅' : '❌'} ${i.text}</div>`).join('')}</div>` : ''}
+        </div>`);
+    }
+
+    function ensureVisitPool() {
+      const alive = getAlive().filter(t => !state.visitedIds.includes(t.id));
+      if (!state.visitPool.length) {
+        state.visitPool = [...alive].sort(() => Math.random() - 0.5).slice(0, 4).map(t => t.id);
+      }
+    }
+
+    function spendAP(cost = 1) {
+      if (state.ap < cost) {
+        openModal('AP 不足', `<p>本集 AP 已用完，無法執行更多現場操作。請前往「剪輯室」或直接「正式播出本集」。</p>`);
+        return false;
+      }
+      state.ap -= cost;
+      updateHUD();
+      saveState();
+      return true;
+    }
+
+    function saveScrolls() {
+      lastScrollMap = { y: window.scrollY };
+    }
+    function restoreScrolls() {
+      requestAnimationFrame(() => window.scrollTo(0, lastScrollMap.y || 0));
+    }
+
+    function openProfileModal(id) {
+      const t = state.trainees.find(x => x.id === id);
+      if (!t) return;
+      const note = state.notes[id] || { tags: [], text: '' };
+      openModal(`個人檔案｜${t.name}`, `
+        <div class="flex items-center gap-3">
+          ${renderAvatarSvg(t, 64)}
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-sm">${fmtName(t)} <span class="text-[10px] text-slate-400 ml-1">${t.age}歲｜${t.comp}</span></div>
+            <div class="text-[11px] text-warroom-blue font-bold">${t.pos} / ${t.sub}｜${t.rank ? `目前第 ${t.rank} 名` : '尚未開票'}</div>
+            <div class="flex flex-wrap gap-1">${fmtNoteBadge(t)}</div>
+          </div>
+          <button type="button" id="btn-toggle-fav" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold">${t.fav ? '⭐ 本命' : '☆ 設本命'}</button>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 italic text-slate-300">「${t.quote}」</div>
+        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+          <div class="p-2 rounded-xl bg-slate-900">話題 <b class="text-warroom-pink">${t.buzz}</b></div>
+          <div class="p-2 rounded-xl bg-slate-900">信賴 <b class="text-warroom-blue">${t.trust}</b></div>
+          <div class="p-2 rounded-xl bg-slate-900">體力 <b class="text-emerald-400">${t.stamina}%</b></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
+          <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800">抗壓(隱)：<b>${t.unlocked.stress ? t.hid.stress : '？？？'}</b></div>
+          <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800">野心(隱)：<b>${t.unlocked.ambition ? t.hid.ambition : '？？？'}</b></div>
+          <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-800">潛力(隱)：<b>${t.unlocked.potential ? t.hid.potential : '？？？'}</b></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div class="w-full max-w-[320px] mx-auto"><div class="text-[11px] font-bold text-slate-400 mb-1">六維能力雷達圖</div>${renderRadarSvg(t)}</div>
+          <div class="w-full max-w-[320px] mx-auto"><div class="text-[11px] font-bold text-slate-400 mb-1">歷週排名折線圖</div>${renderRankTrendSvg(t)}</div>
+        </div>
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <div class="text-[11px] font-bold text-white">PD 內部快速註記（同步顯示於所有列表）</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${QUICK_TAGS.map(tg => {
+              const on = note.tags.includes(tg);
+              return `<button type="button" data-qtag="${tg}" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${on ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}">${tg}</button>`;
+            }).join('')}
+          </div>
+          <textarea id="profile-memo" rows="2" placeholder="輸入備忘錄筆記…" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">${note.text || ''}</textarea>
+        </div>
+      `);
+      document.getElementById('btn-toggle-fav').onclick = () => { t.fav = !t.fav; saveState(); openProfileModal(id); renderArchiveList(); renderWorkspace(); };
+      document.querySelectorAll('[data-qtag]').forEach(btn => {
+        btn.onclick = () => {
+          const tg = btn.dataset.qtag;
+          state.notes[id] = state.notes[id] || { tags: [], text: '' };
+          const arr = state.notes[id].tags;
+          const idx = arr.indexOf(tg);
+          if (idx >= 0) arr.splice(idx, 1); else arr.push(tg);
+          saveState(); openProfileModal(id); renderArchiveList(); renderWorkspace();
+        };
+      });
+      document.getElementById('profile-memo').oninput = e => {
+        state.notes[id] = state.notes[id] || { tags: [], text: '' };
+        state.notes[id].text = e.target.value;
+        saveState();
+      };
+    }
+
+    function renderArchiveList() {
+      const q = (document.getElementById('archive-search').value || '').trim().toLowerCase();
+      const sortKey = document.getElementById('archive-sort').value;
+      let list = getAlive().filter(t => {
+        if (!q) return true;
+        const noteTags = (state.notes[t.id]?.tags || []).join(' ');
+        return `${t.name} ${t.comp} ${t.pos} ${t.nat} ${noteTags}`.toLowerCase().includes(q);
+      });
+      const val = t => {
+        if (sortKey === 'rank') return -(t.rank || 99);
+        if (sortKey === 'votes') return t.votes;
+        if (sortKey === 'buzz') return t.buzz + t.stats.charm;
+        if (sortKey === 'stamina') return t.stamina;
+        if (sortKey === 'trust') return t.trust;
+        return t.stats[sortKey] || 0;
+      };
+      list.sort((a, b) => (val(a) - val(b)) * archiveDir);
+      const body = document.getElementById('archive-list-body');
+      if (!list.length) {
+        body.innerHTML = `<div class="col-span-full text-center text-slate-400 py-8 text-xs">找不到符合條件的練習生</div>`;
+        return;
+      }
+      body.innerHTML = list.map(t => `
+        <button type="button" data-open-prof="${t.id}" class="text-left p-2.5 rounded-2xl bg-warroom-card border border-slate-800 hover:border-warroom-blue flex items-center gap-2.5 transition">
+          ${renderAvatarSvg(t, 44)}
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="text-xs truncate">${fmtName(t)}</div>
+            <div class="text-[10px] text-slate-400 truncate">${t.rank ? `#${t.rank}` : '未開票'}｜${t.pos}｜${t.comp}</div>
+            <div class="flex flex-wrap gap-1">${fmtNoteBadge(t)}</div>
+          </div>
+        </button>`).join('');
+      body.querySelectorAll('[data-open-prof]').forEach(el => {
+        el.onclick = () => openProfileModal(el.dataset.openProf);
+      });
+    }
+
+    function openAdjustModal(high) {
+      const cost = high ? 65000000 : 35000000;
+      const alive = getAlive().sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      openModal(high ? '⚠️ 後台大幅灌票' : '🔧 後台小幅微調', `
+        <p class="text-slate-300">花費 <b class="text-warroom-gold">${formatBudget(cost)}</b>，風險 +${high ? 24 : 10}%、證據 +${high ? 2 : 1}。</p>
+        <select id="adj-target" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          ${alive.map(t => `<option value="${t.id}">${t.rank ? `#${t.rank} ` : ''}${t.name} (${t.nat})</option>`).join('')}
+        </select>
+        <button type="button" id="act-adj-go" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs">確認執行調票</button>`);
+      document.getElementById('act-adj-go').onclick = () => {
+        if (state.budget < cost) { openModal('預算不足', '<p>製作預算不足以執行調票。</p>'); return; }
+        const t = state.trainees.find(x => x.id === document.getElementById('adj-target').value);
+        state.budget -= cost;
+        state.risk = clamp(state.risk + (high ? 24 : 10), 0, 100);
+        state.evidence += high ? 2 : 1;
+        t.fanbase += high ? 1200 : 500;
+        trackEvent('rig_vote', { type: high ? 'adjust_high' : 'adjust_low', week: state.week });
+        closeModal(); updateHUD(); saveState();
+      };
+    }
+
+    function openPROptionsModal(t) {
+      const opts = [
+        { k: 'buyout', label: '花大錢買斷壓新聞', cost: 50000000 },
+        { k: 'pr', label: '發冷處理通稿／轉移焦點', cost: 25000000 },
+        { k: 'apology', label: '安排含淚道歉／洗白剪輯', cost: 10000000 },
+        { k: 'evil', label: '順水推舟・惡剪放大衝突', cost: 0 },
+        { k: 'cut', label: '公開切割・冷處理邊緣化', cost: 0 },
+        { k: 'ignore', label: '裝死不處理／賭它自己涼', cost: 0 }
+      ];
+      openModal(`🚨 突發爭議：${t.name}`, `
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/40">
+          ${renderAvatarSvg(t, 48)}
+          <div><div class="font-bold text-rose-300">${t.bomb || '網傳態度不佳爭議'}</div><div class="text-[10px] text-slate-400">結果將於本集正式播出後揭曉。</div></div>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          ${opts.map(o => `<button type="button" data-pr="${o.k}" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left flex justify-between items-center text-xs font-bold"><span>${o.label}</span><span class="text-warroom-gold">${o.cost ? formatBudget(o.cost) : '免費'}</span></button>`).join('')}
+        </div>`);
+      document.querySelectorAll('[data-pr]').forEach(btn => {
+        btn.onclick = () => {
+          const chosen = opts.find(o => o.k === btn.dataset.pr);
+          if (state.budget < chosen.cost) { openModal('預算不足', '<p>目前預算無法支付此公關手段。</p>'); return; }
+          state.budget -= chosen.cost;
+          state.pendingPR.push({ id: t.id, action: chosen.k });
+          t.bombSolved = true;
+          closeModal(); updateHUD(); saveState();
+          openModal('公關指令已下達', `<p>已對 <b>${t.name}</b> 執行【${chosen.label}】，實際輿論反響將於本集播出後揭曉。</p>`);
+        };
+      });
+    }
+
+    function renderWorkspace() {
+      saveScrolls();
+      const ws = document.getElementById('workspace');
+      const theme = EP_THEMES[state.week];
+      const themeBanner = theme ? `<div class="rounded-2xl bg-indigo-950/70 border border-indigo-500/50 px-4 py-2.5 text-xs"><b class="text-warroom-gold">📌 本集特殊企劃｜${theme.title}：</b><span class="text-slate-200">${theme.desc}</span></div>` : '';
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const on = tab.dataset.nav === state.activeNav;
+        tab.className = `nav-tab shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-black transition ${on ? 'bg-warroom-pink text-white' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
+      });
+
+      if (state.activeNav === 'meeting') {
+        ensureVisitPool();
+        const pool = state.visitPool.map(id => state.trainees.find(t => t.id === id)).filter(Boolean);
+        ws.innerHTML = `${themeBanner}
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div class="lg:col-span-2 bg-warroom-panel border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-black text-white">🔍 後台探班與情報（消耗 1 AP）</h3>
+                <button type="button" id="btn-refresh-visit" class="shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg bg-slate-800 border border-slate-600 text-[10px] font-bold text-warroom-gold">刷新名單 ₩500萬</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${pool.map(t => `<div class="p-3 rounded-2xl bg-warroom-card border border-slate-800 flex items-center gap-2.5">
+                  ${renderAvatarSvg(t, 48)}
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="text-xs truncate">${fmtName(t)}</div>
+                    <div class="flex flex-wrap gap-1">${fmtNoteBadge(t)}</div>
+                    <button type="button" data-visit="${t.id}" ${state.ap < 1 ? 'disabled' : ''} class="mt-1 px-2.5 py-1 rounded-lg bg-warroom-blue text-slate-950 font-black text-[10px] disabled:opacity-40">探班互動 (1 AP)</button>
+                  </div>
+                </div>`).join('')}
+              </div>
+            </div>
+            <div class="bg-warroom-panel border border-slate-800 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-sm font-black text-white">💼 燒錢製作與黑箱操作</h3>
+              <button type="button" id="btn-blind-info" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex justify-between"><span>🎲 盲抽買消息</span><span class="text-warroom-gold">₩1,500萬+1AP</span></button>
+              <button type="button" id="btn-hot-search" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex justify-between"><span>🔥 購買熱搜水軍</span><span class="text-warroom-gold">₩3,000萬</span></button>
+              <button type="button" id="btn-luxury-stage" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex justify-between"><span>✨ 奢華舞台特效</span><span class="text-warroom-gold">₩3,500萬</span></button>
+              <button type="button" id="btn-guest-star" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold flex justify-between"><span>👑 大牌飛行嘉賓</span><span class="text-warroom-gold">₩5,000萬</span></button>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <button type="button" id="btn-bribe" class="w-full py-2 px-3 rounded-xl bg-amber-950/60 border border-amber-500/60 text-xs font-bold text-amber-200">🤝 檢視經紀公司收賄私訊</button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btn-adjust-low" class="py-2 rounded-xl bg-rose-950/60 border border-rose-500/50 text-[11px] font-bold text-rose-200">小幅微調</button>
+                  <button type="button" id="btn-adjust-high" class="py-2 rounded-xl bg-rose-800/70 border border-rose-400 text-[11px] font-bold text-white">大幅灌票</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        document.querySelectorAll('[data-visit]').forEach(btn => {
+          btn.onclick = () => {
+            if (!spendAP(1)) return;
+            const t = state.trainees.find(x => x.id === btn.dataset.visit);
+            t.trust = clamp(t.trust + 6, 0, 100);
+            t.unlocked.stress = true;
+            state.visitedIds.push(t.id);
+            state.visitPool = state.visitPool.filter(id => id !== t.id);
+            openModal(`✨ 後台探班：${t.name}`, `<div class="flex items-center gap-3">${renderAvatarSvg(t, 56)}<div><p class="italic text-slate-200">「${t.quote}」</p><p class="text-[11px] text-emerald-400 mt-1">PD 信賴度 +6｜已解鎖隱藏抗壓值：<b>${t.hid.stress}</b></p></div></div>`);
+            renderWorkspace();
+          };
+        });
+        document.getElementById('btn-refresh-visit').onclick = () => {
+          if (state.budget < 5000000) return openModal('預算不足', '<p>需要 ₩500萬 刷新名單。</p>');
+          state.budget -= 5000000; state.visitPool = []; updateHUD(); saveState(); renderWorkspace();
+        };
+        document.getElementById('btn-blind-info').onclick = () => {
+          if (state.budget < 15000000) return openModal('預算不足', '<p>需要 ₩1,500萬。</p>');
+          if (!spendAP(1)) return;
+          state.budget -= 15000000;
+          const hidden = getAlive().filter(t => t.bomb && !t.bombed);
+          if (hidden.length && Math.random() < 0.7) {
+            const target = pick(hidden);
+            target.bombed = true;
+            openPROptionsModal(target);
+          } else {
+            openModal('線人回報', '<p>這次只買到無關痛癢的小八卦，暫時沒有重大黑料。</p>');
+          }
+          updateHUD(); saveState();
+        };
+        document.getElementById('btn-hot-search').onclick = () => {
+          if (state.budget < 30000000) return openModal('預算不足', '<p>需要 ₩3,000萬。</p>');
+          state.budget -= 30000000; state.bonuses.hotSearch = true; updateHUD(); saveState();
+          openModal('已購買熱搜', '<p>本集話題熱度與收視率將獲得額外拉升。</p>');
+        };
+        document.getElementById('btn-luxury-stage').onclick = () => {
+          if (state.budget < 35000000) return openModal('預算不足', '<p>需要 ₩3,500萬。</p>');
+          state.budget -= 35000000; state.bonuses.luxuryStage = true; updateHUD(); saveState();
+          openModal('舞台特效升級完成', '<p>本集公演收視率與贊助商滿意度將提升。</p>');
+        };
+        document.getElementById('btn-guest-star').onclick = () => {
+          if (state.budget < 50000000) return openModal('預算不足', '<p>需要 ₩5,000萬。</p>');
+          state.budget -= 50000000; state.bonuses.guestStar = true; updateHUD(); saveState();
+          openModal('大牌嘉賓已敲定', '<p>本集收視率將大幅飆升！</p>');
+        };
+        document.getElementById('btn-bribe').onclick = () => {
+          const target = state.trainees.find(t => t.id === state.sponsorTargetId) || pick(getAlive());
+          const amt = state.budget < 350000000 ? 180000000 : 120000000;
+          openModal('💰 經紀公司私下交易', `<p>對方開出 <b class="text-warroom-gold">${formatBudget(amt)}</b>，希望保送 <b>${target.name}</b> 增加曝光與票數。</p><p class="text-rose-400">風險 +15%、證據 +1。</p><button type="button" id="act-bribe-yes" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">收賄答應</button>`);
+          document.getElementById('act-bribe-yes').onclick = () => {
+            state.budget += amt; state.risk = clamp(state.risk + 15, 0, 100); state.evidence += 1;
+            target.fanbase += 500;
+            trackEvent('rig_vote', { type: 'bribe', amount: amt, week: state.week });
+            closeModal(); updateHUD(); saveState();
+          };
+        };
+        document.getElementById('btn-adjust-low').onclick = () => openAdjustModal(false);
+        document.getElementById('btn-adjust-high').onclick = () => openAdjustModal(true);
+
+      } else if (state.activeNav === 'editing') {
+        const used = Object.keys(editPlan).length;
+        ws.innerHTML = `${themeBanner}
+          <div class="bg-warroom-panel border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-sm font-black text-white">✂️ 剪輯室（本集特殊額度上限：<span id="edit-quota-text" class="text-warroom-gold">${used}/${state.maxEdits}</span>）</h3>
+              <span class="text-[11px] text-slate-400">未指定者自動套用「普通剪輯」；每人每集最多 1 種。</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${getAlive().map(t => {
+                const cur = editPlan[t.id] || '';
+                return `<div id="ecard-${t.id}" class="p-3 rounded-2xl bg-warroom-card border ${cur ? 'border-warroom-pink' : 'border-slate-800'} space-y-2">
+                  <div class="flex items-center gap-2">
+                    ${renderAvatarSvg(t, 40)}
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs truncate">${fmtName(t)}</div>
+                      <div class="text-[10px] text-slate-400">${t.rank ? `#${t.rank}` : '未開票'}｜${t.pos}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1">${fmtNoteBadge(t)}</div>
+                  <div class="grid grid-cols-3 gap-1">
+                    ${[['angel','天使','bg-emerald-600'],['evil','惡魔','bg-rose-600'],['hide','隱形','bg-slate-600']].map(([m, lb, col]) =>
+                      `<button type="button" data-eid="${t.id}" data-emode="${m}" class="py-1 rounded-lg text-[10px] font-bold border ${cur === m ? `${col} border-white text-white` : 'bg-slate-900 border-slate-700 text-slate-300'}">${lb}</button>`
+                    ).join('')}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        ws.querySelectorAll('[data-emode]').forEach(btn => {
+          btn.onclick = () => setEditPlan(btn.dataset.eid, btn.dataset.emode);
+        });
+      } else if (state.activeNav === 'opinions') {
+        ws.innerHTML = `<div class="bg-warroom-panel border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-black text-white">💬 熱帖輿論監控區</h3>
+          ${state.opinions.length ? state.opinions.slice(0, 24).map(op => `<div class="p-2.5 rounded-xl bg-warroom-card border border-slate-800 text-xs">${op}</div>`).join('') : '<div class="text-xs text-slate-400">播出第 1 集後將湧入各國網友熱評。</div>'}
+        </div>`;
+      } else if (state.activeNav === 'records') {
+        ws.innerHTML = `<div class="bg-warroom-panel border border-slate-800 rounded-2xl p-4 space-y-2">
+          <h3 class="text-sm font-black text-white">📜 節目播出紀錄</h3>
+          ${state.records.length ? state.records.map(r => `<div class="p-2.5 rounded-xl bg-warroom-card border border-slate-800 text-xs">${r}</div>`).join('') : '<div class="text-xs text-slate-400">尚無播出紀錄。</div>'}
+        </div>`;
+      }
+      restoreScrolls();
+    }
+
+    // 局部 DOM 更新剪輯選擇，不重繪整區避免畫面跳動
+    function setEditPlan(id, mode) {
+      const prev = editPlan[id];
+      if (prev === mode) delete editPlan[id];
+      else {
+        if (!prev && Object.keys(editPlan).length >= state.maxEdits) {
+          openModal('剪輯額度已滿', `<p>本集特殊剪輯上限為 ${state.maxEdits} 份，請先取消其中一人。</p>`);
+          return;
+        }
+        editPlan[id] = mode;
+      }
+      document.getElementById('edit-quota-text').textContent = `${Object.keys(editPlan).length}/${state.maxEdits}`;
+      const card = document.getElementById(`ecard-${id}`);
+      if (card) {
+        const cur = editPlan[id] || '';
+        card.className = `p-3 rounded-2xl bg-warroom-card border ${cur ? 'border-warroom-pink' : 'border-slate-800'} space-y-2`;
+        card.querySelectorAll('[data-emode]').forEach(btn => {
+          const m = btn.dataset.emode;
+          const col = m === 'angel' ? 'bg-emerald-600' : m === 'evil' ? 'bg-rose-600' : 'bg-slate-600';
+          btn.className = `py-1 rounded-lg text-[10px] font-bold border ${cur === m ? `${col} border-white text-white` : 'bg-slate-900 border-slate-700 text-slate-300'}`;
+        });
+      }
+    }
+
+    function genOpinions(sampleT) {
+      const name = sampleT ? sampleT.name : '姜書赫';
+      return [
+        `[🇰🇷 韓] 說實話 ${name} 這集表情管理真的要加油，態度太明顯了。`,
+        `[🌐 英] Stop the evil editing! ${name} clearly worked so hard this stage!`,
+        `[🇨🇳 中] 我們家孩子我們自己砸錢送出道，節目組少來這套皇族劇本！`,
+        `[🇹🇼 台] 不管別人怎麼說，${name} 表現超棒的，繼續衝啊！`,
+        `[🇯🇵 日] 雖然還不完美，但每天都有進步的樣子真的好讓人感動。`
+      ];
+    }
+
+    function executeAirEpisode() {
+      state.budget -= FIXED_COST_PER_EP;
+      let deltaRating = 0.6;
+      if (state.bonuses.hotSearch) deltaRating += 0.9;
+      if (state.bonuses.luxuryStage) { deltaRating += 0.8; state.sponsor = clamp(state.sponsor + 6, 0, 100); }
+      if (state.bonuses.guestStar) deltaRating += 1.6;
+      let evilCount = 0;
+      getAlive().forEach(t => {
+        const mode = editPlan[t.id] || 'normal';
+        t.editHistory.push(mode);
+        if (mode === 'angel') { t.editCounts.angel++; t.fanbase += 320; t.buzz += 12; }
+        else if (mode === 'evil') { t.editCounts.evil++; evilCount++; t.buzz += 28; deltaRating += 0.45; t.fanbase += (t.hid.stress > 65 ? 240 : -220); }
+        else if (mode === 'hide') { t.editCounts.hide++; t.fanbase = Math.max(200, t.fanbase - 120); }
+        t.votes = Math.max(500, Math.round(t.fanbase * (0.8 + Math.random() * 0.5) + t.stats.appeal * 25));
+      });
+      if (evilCount > 0 && state.week === 3) state.sponsor = clamp(state.sponsor - 8, 0, 100);
+      state.rating = clamp(+(state.rating + deltaRating).toFixed(1), 1.5, 18.0);
+      const sponsorPay = state.rating >= KPI_TARGETS[nextKpiWeek()].rating ? 95000000 : 40000000;
+      state.budget += sponsorPay;
+
+      // 結算名次
+      const ranked = [...getAlive()].sort((a, b) => b.votes - a.votes);
+      ranked.forEach((t, i) => {
+        t.prevRank = t.rank;
+        t.rank = i + 1;
+        t.rankHistory.push(t.rank);
+      });
+
+      // 淘汰邏輯
+      const keepMap = { 2: 28, 4: 20, 6: 12 };
+      let elimText = '';
+      if (keepMap[state.week]) {
+        const keep = keepMap[state.week];
+        const cut = ranked.slice(keep);
+        cut.forEach(t => t.alive = false);
+        elimText = `本輪淘汰 ${cut.length} 人，存活 ${keep} 人。`;
+      }
+
+      // KPI 黃牌判定
+      let kpiMsg = '';
+      if (KPI_TARGETS[state.week]) {
+        const k = KPI_TARGETS[state.week];
+        if (state.rating >= k.rating && state.budget > 0) {
+          kpiMsg = `✅ 通過 EP${state.week} KPI 考核！電視台加碼 ₩3,000萬。`;
+          state.budget += 30000000;
+        } else {
+          state.yellowCards++;
+          kpiMsg = `⚠️ 未達 EP${state.week} KPI 考核，獲得黃牌警告（${state.yellowCards}/2）！`;
+        }
+      }
+
+      const mvp = ranked[0];
+      state.opinions = [...genOpinions(mvp), ...state.opinions].slice(0, 40);
+      state.records.unshift(`EP${state.week}｜收視 ${state.rating.toFixed(1)}%｜預算 ${formatBudget(state.budget)}｜MVP：${mvp.name} ${elimText}`);
+      state.bonuses = { hotSearch: false, luxuryStage: false, guestStar: false };
+      editPlan = {};
+
+      if (state.yellowCards >= 2 || state.risk >= 100) {
+        trackEvent('game_finish', { grade: 'F', ending_type: state.risk >= 100 ? 'scandal_cancel' : 'yellow_card_cancel', week: state.week });
+        document.getElementById('report-content').innerHTML = `<div class="text-center space-y-4"><h2 class="text-3xl font-black text-rose-400">節目遭到腰斬停播</h2><p class="text-sm text-slate-300">${state.risk >= 100 ? '做票醜聞全面爆發！' : '連續未達高層 KPI，吃滿 2 張黃牌。'}</p><button type="button" onclick="localStorage.removeItem('${SAVE_KEY}'); location.reload();" class="px-5 py-2.5 rounded-xl bg-warroom-blue text-slate-950 font-black text-sm">↻ 重新開局</button></div>`;
+        document.getElementById('report-overlay').classList.remove('hidden');
+        return;
+      }
+
+      if (state.week >= 8) {
+        showFinalDebut(ranked.slice(0, 7));
+        return;
+      }
+
+      const curWeek = state.week;
+      state.week++;
+      state.ap = state.maxAp;
+      state.visitPool = [];
+      saveState(); updateHUD(); renderWorkspace();
+
+      document.getElementById('report-content').innerHTML = `
+        <div class="text-center space-y-2">
+          <div class="text-xs font-bold text-warroom-pink tracking-widest">ON AIR REPORT</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">第 ${curWeek} 集播出戰報</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-xs text-slate-400">本集收視率</div><div class="text-xl font-black text-warroom-gold">${state.rating.toFixed(1)}%</div></div>
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-xs text-slate-400">贊助撥款</div><div class="text-xl font-black text-emerald-400">${formatBudget(sponsorPay)}</div></div>
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-xs text-slate-400">本集 MVP</div><div class="text-lg font-black text-white">${mvp.name}</div></div>
+        </div>
+        ${kpiMsg ? `<div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-center">${kpiMsg}</div>` : ''}
+        ${elimText ? `<div class="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs font-bold text-rose-200 text-center">${elimText}</div>` : ''}
+        <div class="text-center pt-2">
+          <button type="button" id="btn-next-ep" class="px-6 py-3 rounded-2xl bg-warroom-pink hover:bg-pink-500 text-white font-black text-sm">進入第 ${state.week} 集 →</button>
+        </div>`;
+      document.getElementById('report-overlay').classList.remove('hidden');
+      document.getElementById('btn-next-ep').onclick = () => {
+        document.getElementById('report-overlay').classList.add('hidden');
+      };
+    }
+
+    function showFinalDebut(top7) {
+      const bp = evaluateBlueprint();
+      const allBpPassed = bp.passed === bp.total;
+      const scandal = state.evidence >= 3 || state.risk >= 70;
+      const totalScore = clamp(Math.round(state.rating * 5 + bp.passed * 10 - state.risk * 0.4), 0, 100);
+      const grade = scandal ? 'F' : (totalScore >= 88 && allBpPassed) ? 'S' : totalScore >= 76 ? 'A' : totalScore >= 62 ? 'B' : totalScore >= 48 ? 'C' : 'F';
+      const title = scandal ? '檢調追查翻車PD' : grade === 'S' ? '傳奇國民操盤手' : grade === 'A' ? '金牌收視製造機' : '驚險完播製作人';
+      const achievements = [];
+      if (state.evidence === 0 && state.risk === 0) achievements.push('🕊️ 零黑箱清流');
+      if (allBpPassed) achievements.push('🏆 完美成團');
+      if (state.rating >= 10) achievements.push('📺 億萬收視操盤手');
+      if (scandal) achievements.push('🚨 檢調鎖定');
+      if (!achievements.length) achievements.push('🎬 平安完播');
+
+      trackEvent('game_finish', { grade, ending_type: scandal ? 'audit_scandal' : 'debut_complete', score: totalScore });
+      const summaryText = `《PRODUCE 36》最終成績單\n評級：${grade}（${totalScore}/100）｜稱號：${title}\n收視率：${state.rating.toFixed(1)}%｜預算：${formatBudget(state.budget)}｜風險：${state.risk}%\n成團目標：${bp.passed}/${bp.total}\n出道名單：${top7.map((t, i) => `NO.${i+1} ${t.name}`).join(' / ')}`;
+
+      document.getElementById('report-content').innerHTML = `
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-warroom-gold text-slate-950 text-5xl font-black">${grade}</div>
+          <h2 class="text-2xl font-black text-white">最終成績單｜${title}</h2>
+          <div class="flex flex-wrap justify-center gap-1.5">${achievements.map(a => `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-[11px] font-bold">${a}</span>`).join('')}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          ${top7.map((t, i) => `<div class="p-3 rounded-2xl bg-slate-900 border border-warroom-gold/50 text-center space-y-1.5">
+            <div class="text-[11px] font-black text-warroom-gold">NO.${i + 1}</div>
+            <div class="flex justify-center">${renderAvatarSvg(t, 56)}</div>
+            <div class="text-xs">${fmtName(t)}</div>
+          </div>`).join('')}
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1 text-xs">
+          ${bp.items.map(i => `<div>${i.ok ? '✅' : '❌'} ${i.text}</div>`).join('')}
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" id="btn-copy-result" class="px-4 py-2 rounded-xl bg-warroom-blue text-slate-950 font-black text-xs">📋 複製本季戰績</button>
+          <button type="button" onclick="localStorage.removeItem('${SAVE_KEY}'); location.reload();" class="px-4 py-2 rounded-xl bg-warroom-pink text-white font-black text-xs">↻ 再玩一局</button>
+        </div>`;
+      document.getElementById('report-overlay').classList.remove('hidden');
+      document.getElementById('btn-copy-result').onclick = () => {
+        const ta = document.createElement('textarea');
+        ta.value = summaryText; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        openModal('複製成功', '<p>已複製本季最終成績單！</p>');
+      };
+    }
+
+    function startGame(loaded) {
+      state = loaded || newState();
+      saveState();
+      trackEvent('game_start', { resumed: !!loaded });
+      document.getElementById('landing-screen').classList.add('hidden');
+      document.getElementById('game-shell').classList.remove('hidden');
+      updateHUD(); renderWorkspace(); renderArchiveList();
+      if (!state.firstBriefShown) {
+        state.firstBriefShown = true; saveState();
+        showHelpModal();
+      }
+    }
+
+    document.getElementById('btn-start-new').onclick = () => startGame(null);
+    document.getElementById('btn-landing-help').onclick = showHelpModal;
+    document.getElementById('btn-top-help').onclick = showHelpModal;
+    document.getElementById('btn-close-modal').onclick = closeModal;
+    document.getElementById('btn-open-drawer').onclick = () => { renderArchiveList(); document.getElementById('archive-drawer').classList.remove('hidden'); };
+    document.getElementById('btn-close-drawer').onclick = () => document.getElementById('archive-drawer').classList.add('hidden');
+    document.getElementById('archive-search').oninput = renderArchiveList;
+    document.getElementById('archive-sort').onchange = renderArchiveList;
+    document.getElementById('archive-dir').onclick = () => {
+      archiveDir *= -1;
+      document.getElementById('archive-dir').textContent = archiveDir === -1 ? '↓ 高→低' : '↑ 低→高';
+      renderArchiveList();
+    };
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.onclick = () => { state.activeNav = tab.dataset.nav; renderWorkspace(); };
+    });
+    document.getElementById('btn-air-episode').onclick = () => {
+      const flags = getDangerFlags();
+      if (flags.length) {
+        openModal('⚠️ 高風險播出確認', `
+          <ul class="list-disc pl-4 space-y-1 text-rose-300">${flags.map(f => `<li>${f}</li>`).join('')}</ul>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button type="button" id="btn-cancel-air" class="py-2.5 rounded-xl bg-slate-700 text-white font-bold text-xs">返回急救</button>
+            <button type="button" id="btn-force-air" class="py-2.5 rounded-xl bg-rose-600 text-white font-black text-xs">硬著頭皮直接播出</button>
+          </div>`);
+        document.getElementById('btn-cancel-air').onclick = closeModal;
+        document.getElementById('btn-force-air').onclick = () => { closeModal(); executeAirEpisode(); };
+      } else {
+        executeAirEpisode();
+      }
+    };
+
+    const existing = loadState();
+    if (existing) {
+      const cbtn = document.getElementById('btn-continue');
+      cbtn.classList.remove('hidden');
+      cbtn.onclick = () => startGame(existing);
+    }
+  </script>
+</body>
+</html>
